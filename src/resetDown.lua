@@ -1,5 +1,10 @@
 -- Program: resetDown
 
-repeat
-	turtle.down()
-until turtle.detectDown()
+function resetDown()
+	repeat
+		turtle.down()
+	until turtle.detectDown()
+end
+
+-- Call to resetDown()
+resetDown()
