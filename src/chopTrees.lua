@@ -1,10 +1,9 @@
 -- Program: chopTree
 
 -- Change values here
-local seedName = "minecraft:oak_sapling"
-local logName = "minecraft:oak_log"
-local fuelDangerLvl = 50
-local waitTime = 30
+local kSEED_NAME = "minecraft:oak_sapling"
+local kLOG_NAME = "minecraft:oak_log"
+local kWAIT_TIME = 20
 
 -- Functions
 function selectByName(_name)
@@ -36,52 +35,86 @@ function placeSapling(_name)
 end
 
 function checkChop(_name)
-  selectByName(_name)
+	selectByName(_name)
   
-  if turtle.compare() then
-	return true
-  end
+	if turtle.compare() then
+		return true
+	end
   
-  return false
+	return false
 end
 
 function chop(_name)  
-  if turtle.dig() then
-	print("Talando... " .. _name)
-	return true
-  end
+	if turtle.dig() then
+		print("Talando... " .. _name)
+		return true
+	end
   
-  print("Uy, no puedo talar eso.")
-  return false
+	print("Uy, no puedo talar eso.")
+	return false
+end
+
+function checkInventoryFull()
+	local isInventoryFull = false
+
+	for i = 1, 16, 1 do
+		local item = turtle.getItemDetail(i)
+		
+		-- _isInventoryFull = (item ~= nil) ? true : false
+		isInventoryFull = (item ~= nil) and true or false
+	end
+	
+	return isInventoryFull
 end
 
 -- Main loop
-while turtle.getFuelLevel() > 0 do
-	--[[ if turtle.getFuelLevel() < fuelDangerLvl then
-		turtle.refuel()
-	end ]]--
-	
-	if not turtle.detect() then
-		placeSapling(seedName)
+function main()
+	local maxHeight = 6
+	local currentHeight = 0
+
+	while true do
+		if turtle.getFuelLevel() <= 0 then
+			print("Sin combustible... zzz...")
+			break
+		end
+
+		-- Uncomment if you want to 'stop' when inventory is full
+		--[[ if checkInventoryFull() then
+			print("¡Inventario lleno!")
+			break
+		end ]]--
+		
+		if not turtle.detect() then
+			placeSapling(kSEED_NAME)
+		end
+		
+		if checkChop(kLOG_NAME) and not checkChop(kSEED_NAME) then
+			chop(kLOG_NAME)
+			
+			while currentHeight < maxHeight do
+				turtle.digUp()
+				turtle.Up()
+				chop(kLOG_NAME)
+				
+				currentHeight = currentHeight + 1
+			end		
+			
+			repeat
+				turtle.down()
+				chop(kLOG_NAME)
+			until turtle.detectDown()
+			
+			-- Reset currentHeight
+			currentHeight = 0
+		else
+			print("Pero aún no puedo talar... :)")
+			sleep(kWAIT_TIME)
+		end
 	end
 	
-	if checkChop(logName) then
-		chop(logName)
-		-- TODO: arreglar esta parte y el siguiente while
-		turtle.up()
-		chop(logName)
-		
-		while turtle.detectUp() do
-			turtle.digUp()
-			turtle.up()
-			chop(logName)
-		end		
-		
-		repeat
-			turtle.down()
-		until turtle.detectDown()
-	else
-		print("Pero aún no puedo talar... :)")
-		sleep(waitTime)
-	end
+	-- When main while loop is stopped, wait
+	sleep(600)
 end
+
+-- Call to main()
+main()
